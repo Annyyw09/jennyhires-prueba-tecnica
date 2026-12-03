@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JennyHires — Seguimiento de Candidatos</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            margin: 0 0 4px 0;
+            font-size: 1.65rem;
+        }
+
+        header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 365px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 920px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 1.15rem;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text);
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.2);
+            border-color: var(--primary);
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 3px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filters select {
+            flex: 1;
+            min-width: 210px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .estado-1 { background: #e0f2fe; color: #0369a1; }
+        .estado-2 { background: #fef3c7; color: #b45309; }
+        .estado-3 { background: #ede9fe; color: #6d28d9; }
+        .estado-4 { background: #dcfce7; color: #15803d; }
+        .estado-5 { background: #fee2e2; color: #b91c1c; }
+
+        .alert {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .alert-success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .alert-error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>JennyHires — Seguimiento de Candidatos</h1>
+        <p>Registro de candidatos y filtrado de postulaciones por vacante y estado</p>
+    </header>
+
+    <div class="layout">
+        <!-- Columna izquierda: Crear candidato (y opcionalmente asociar a vacante) -->
+        <aside class="card">
+            <h2>Registrar Candidato</h2>
+            <div id="mensaje-form" class="alert" role="alert"></div>
+
+            <form id="form-candidato" novalidate>
+                <div class="form-group">
+                    <label for="id_candidato">Cédula (ID) *</label>
+                    <input type="number" id="id_candidato" name="id_candidato" required placeholder="Ej. 1098111222">
+                </div>
+
+                <div class="form-group">
+                    <label for="nom_candidato">Nombre *</label>
+                    <input type="text" id="nom_candidato" name="nom_candidato" required minlength="2" placeholder="Ej. Mariana">
+                </div>
+
+                <div class="form-group">
+                    <label for="ape_candidato">Apellido *</label>
+                    <input type="text" id="ape_candidato" name="ape_candidato" required minlength="2" placeholder="Ej. Wiles">
+                </div>
+
+                <div class="form-group">
+                    <label for="tel_candidato">Teléfono *</label>
+                    <input type="number" id="tel_candidato" name="tel_candidato" required min="2999999999" placeholder="Ej. 3150000000">
+                    <div class="hint"><span>Valor mínimo: 2999999999</span></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="correo_candidato">Correo electrónico *</label>
+                    <input type="email" id="correo_candidato" name="correo_candidato" required maxlength="100" placeholder="candidato@correo.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="ciu_candidato">Ciudad *</label>
+                    <input type="text" id="ciu_candidato" name="ciu_candidato" required minlength="3" placeholder="Ej. Piedecuesta">
+                </div>
+
+                <div class="form-group">
+                    <label for="link_enin">LinkedIn (opcional)</label>
+                    <input type="text" id="link_enin" name="link_enin" minlength="5" placeholder="https://linkedin.com/in/...">
+                </div>
+
+                <div class="form-group">
+                    <label for="may_formacion">Mayor formación académica</label>
+                    <select id="may_formacion" name="may_formacion">
+                        <option value="">-- Sin especificar --</option>
+                        <option value="1">1 - Básica primaria</option>
+                        <option value="2">2 - Básica secundaria</option>
+                        <option value="3">3 - Educación media (Bachiller)</option>
+                        <option value="4">4 - Técnico laboral</option>
+                        <option value="5">5 - Técnico profesional</option>
+                        <option value="6">6 - Tecnólogo</option>
+                        <option value="7">7 - Profesional universitario</option>
+                        <option value="8">8 - Especialización</option>
+                        <option value="9">9 - Maestría y Doctorado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_vacante">Postular a vacante (opcional)</label>
+                    <select id="id_vacante" name="id_vacante">
+                        <option value="">-- Solo registrar candidato --</option>
+                    </select>
+                </div>
+
+                <!-- Campos visibles cuando se selecciona una vacante -->
+                <div id="campos-postulacion" style="display: none;">
+                    <div class="form-group">
+                        <label for="estado">Estado de postulación</label>
+                        <select id="estado" name="estado">
+                            <option value="1">1 - Recibida</option>
+                            <option value="2">2 - En revisión</option>
+                            <option value="3">3 - Entrevista</option>
+                            <option value="4">4 - Oferta</option>
+                            <option value="5">5 - Rechazada</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resumen_pro">Resumen profesional * (mín. 50 caracteres)</label>
+                        <textarea id="resumen_pro" name="resumen_pro" rows="3" placeholder="Describe experiencia, stack técnico y aportes clave..."></textarea>
+                        <div class="hint">
+                            <span>Requerido al postular a vacante</span>
+                            <span id="contador-resumen">0 / 50</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hoja_vida">URL Hoja de Vida (opcional)</label>
+                        <input type="text" id="hoja_vida" name="hoja_vida" placeholder="https://.../hoja-de-vida.pdf">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-guardar">Guardar Candidato</button>
+            </form>
+        </aside>
+
+        <!-- Columna derecha: Postulaciones filtrables y listado de candidatos -->
+        <main>
+            <section class="card">
+                <h2>Postulaciones</h2>
+
+                <div class="filters">
+                    <select id="filtro-vacante" aria-label="Filtrar por vacante">
+                        <option value="">Todas las vacantes</option>
+                    </select>
+
+                    <select id="filtro-estado" aria-label="Filtrar por estado">
+                        <option value="">Todos los estados</option>
+                        <option value="1">1 - Recibida</option>
+                        <option value="2">2 - En revisión</option>
+                        <option value="3">3 - Entrevista</option>
+                        <option value="4">4 - Oferta</option>
+                        <option value="5">5 - Rechazada</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Candidato</th>
+                                <th>Vacante / Área</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-postulaciones">
+                            <tr><td colspan="4" class="empty">Cargando postulaciones...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Candidatos Registrados</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cédula</th>
+                                <th>Nombre Completo</th>
+                                <th>Correo</th>
+                                <th>Ciudad</th>
+                                <th>Teléfono</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-candidatos">
+                            <tr><td colspan="5" class="empty">Cargando candidatos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
